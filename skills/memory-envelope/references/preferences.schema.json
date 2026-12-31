@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Memory Envelope Preferences 1.0 · Portable snapshot",
+  "type": "object",
+  "properties": {
+    "preferences_version": {
+      "type": "string",
+      "const": "1.0",
+      "default": "1.0"
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^(auto|[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*)$",
+      "default": "auto",
+      "description": "Language for ordinary envelope text. Preserve quotations and names."
+    },
+    "storage": {
+      "type": "object",
+      "properties": {
+        "preferred": {
+          "type": "string",
+          "enum": [
+            "email",
+            "folder",
+            "both"
+          ],
+          "default": "email"
+        },
+        "email": {
+          "type": "string",
+          "default": "",
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "format": "email",
+              "pattern": "^[^\\s@,;<>]+@[^\\s@,;<>]+(?![\\s\\S])"
+            }
+          ],
+          "description": "One mailbox or empty. Verify account and permissions independently."
+        },
+        "folder": {
+          "type": "string",
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "pattern": "^(?=.*\\S)[^\\r\\n\\u2028\\u2029]+(?![\\s\\S])"
+            }
+          ],
+          "default": "",
+          "description": "One directory. Verify availability locally."
+        }
+      },
+      "required": [
+        "preferred"
+      ],
+      "additionalProperties": true,
+      "default": {
+        "preferred": "email",
+        "email": "",
+        "folder": ""
+      }
+    },
+    "category": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "project",
+            "session",
+            "content",
+            "fixed"
+          ],
+          "default": "auto",
+          "description": "Auto tries project, session, then default. Only content infers categories."
+        },
+        "default": {
+          "type": "string",
+          "pattern": "^(?=.*\\S)[^\\r\\n\\u2028\\u2029]+(?![\\s\\S])",
+          "examples": [
+            "随手记",
+            "Notes"
+          ],
+          "description": "Set once in the initial language."
+        }
+      },
+      "required": [
+        "mode",
+        "default"
+      ],
+      "additionalProperties": true
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "quote",
+            "conclusion",
+            "discussion",
+            "full",
+            "ask"
+          ],
+          "default": "auto"
+        }
+      },
+      "required": [
+        "default"
+      ],
+      "additionalProperties": true,
+      "default": {
+        "default": "auto"
+      }
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "pattern": "^(?=.*\\S)[^\\r\\n\\u2028\\u2029]+(?![\\s\\S])"
+            }
+          ],
+          "default": ""
+        },
+        "personal": {
+          "type": "string",
+          "enum": [
+            "use",
+            "omit",
+            "ask"
+          ],
+          "default": "omit"
+        },
+        "sharing": {
+          "type": "string",
+          "enum": [
+            "use",
+            "omit",
+            "ask"
+          ],
+          "default": "ask"
+        }
+      },
+      "required": [
+        "name",
+        "personal",
+        "sharing"
+      ],
+      "additionalProperties": true,
+      "default": {
+        "name": "",
+        "personal": "omit",
+        "sharing": "ask"
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "personal"
+                ],
+                "properties": {
+                  "personal": {
+                    "const": "use"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "sharing"
+                ],
+                "properties": {
+                  "sharing": {
+                    "const": "use"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "pattern": "^(?=.*\\S)[^\\r\\n\\u2028\\u2029]+(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "related": {
+      "type": "object",
+      "properties": {
+        "personal": {
+          "type": "string",
+          "enum": [
+            "include",
+            "omit",
+            "ask"
+          ],
+          "default": "include"
+        },
+        "sharing": {
+          "type": "string",
+          "enum": [
+            "include",
+            "omit",
+            "ask"
+          ],
+          "default": "omit"
+        }
+      },
+      "required": [
+        "personal",
+        "sharing"
+      ],
+      "additionalProperties": true,
+      "default": {
+        "personal": "include",
+        "sharing": "omit"
+      }
+    },
+    "triggers": {
+      "type": "object",
+      "properties": {
+        "save": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?=.*\\S)[^\\r\\n\\u2028\\u2029]+(?![\\s\\S])"
+          },
+          "default": []
+        },
+        "resume": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?=.*\\S)[^\\r\\n\\u2028\\u2029]+(?![\\s\\S])"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "save",
+        "resume"
+      ],
+      "additionalProperties": true,
+      "default": {
+        "save": [],
+        "resume": []
+      },
+      "description": "Run only save and resume. Preserve other keys. Check overlaps and host conflicts separately."
+    }
+  },
+  "required": [
+    "preferences_version",
+    "language",
+    "storage",
+    "category",
+    "capture",
+    "signature",
+    "related",
+    "triggers"
+  ],
+  "additionalProperties": true,
+  "description": "Validate a complete published snapshot. Readers handle field fallback and notices."
+}
